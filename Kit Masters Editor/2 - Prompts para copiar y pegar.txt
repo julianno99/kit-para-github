@@ -1,0 +1,49 @@
+PROMPTS PARA COPIAR Y PEGAR · MASTERS EDITOR
+Pégalos en orden, en la misma conversación de Claude.
+Cambia el nicho y el tema por los de tu canal.
+
+Si un comando corto (/guion, /video...) no funciona, usa el largo:
+/masters-editor:guion, /masters-editor:video, /masters-editor:seo, /masters-editor:miniatura
+
+
+---------------------------------------------------------------
+1 · BUSCAR LA IDEA GANADORA (con NexLev)
+---------------------------------------------------------------
+Busca con NexLev ideas de videos ganadores del nicho de productos del supermercado y salud: videos de canales chicos, con pocos suscriptores y muchas vistas, que todavía nadie haya hecho en nuestro idioma. Dame las 10 mejores con el canal, las vistas y los suscriptores de cada una.
+
+
+---------------------------------------------------------------
+2 · ELEGIR LA IDEA
+---------------------------------------------------------------
+Dale, vamos con la de refrescos.
+
+
+---------------------------------------------------------------
+3 · EL GUION
+---------------------------------------------------------------
+/guion Es muy importante que el guion dure 20.000 caracteres, con un gancho en los primeros 20 segundos. Abre una pregunta en cada bloque y resuélvela más adelante. Verifica cada cifra con búsqueda web. Quita todo lo que suena a inteligencia artificial, por ejemplo "sumérgete" o "en resumen". Prepáralo para voz con frases cortas y números escritos en letras. Público: latinos en Estados Unidos.
+
+
+---------------------------------------------------------------
+4 · LA VOZ (fuera de Claude)
+---------------------------------------------------------------
+Copia el guion exacto, pégalo en tu IA de voz, genera el audio y descarga el MP3.
+
+
+---------------------------------------------------------------
+5 · EL VIDEO (adjunta el MP3 en este mismo mensaje)
+---------------------------------------------------------------
+/video Haz el video con este audio y el guion que escribiste. Estilo visual dinámico: motion graphics, muchas fotos y clips reales, fondos que no aburran. Plan de tomas hecho a mano, una toma nueva cada 3 a 5 segundos.
+
+Si se corta a mitad de camino:
+continúa
+
+
+---------------------------------------------------------------
+6 · TÍTULO, DESCRIPCIÓN Y MINIATURA
+---------------------------------------------------------------
+/seo Título, descripción, capítulos y hashtags para YouTube con buen clickbait.
+
+/miniatura Prompt de miniatura estilo rojo datos.
+
+(El prompt de la miniatura lo pegas en tu generador de imágenes.)

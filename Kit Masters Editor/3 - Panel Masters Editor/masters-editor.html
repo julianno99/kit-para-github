@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masters Editor</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, premium studio tool for students making documentary videos
+   IDEA: an editing console: one composer, chips like a mixing desk, style cards like film reels
+   PICTURE: the composer itself, with live style previews drawn in CSS
+   COLOUR and TYPE: deep navy from the logo, blue-cyan gradient accent, green status dot; Plus Jakarta Sans title + Inter UI
+   LAYOUT: sidebar left, composer centre, presets and styles below; stacks on phones */
+:root{color-scheme:dark;--bg:#060a1c;--panel:#0c1330;--card:#111a3d;--line:#1d2a57;--ink:#eef3ff;--mut:#93a0c4;--dim:#5f6c92;--gold:#4a8cff;--gold2:#5cc8ff;--red:#ff5a5f;--ok:#22c55e;--grad:linear-gradient(90deg,#4a8cff,#3ec8ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 60% -10%,#13265e 0%,transparent 60%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+
+.side{border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px;background:#070c22cc}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 8px 22px}
+.mark{width:32px;height:32px;border-radius:8px;display:block}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mut);cursor:pointer;border:0;background:none;font:inherit;text-align:left;width:100%}
+.nav.on,.nav:hover{background:var(--card);color:var(--ink)}
+.side .foot{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;font-size:13px;color:var(--mut)}
+.main{padding:clamp(24px,5vw,64px) max(4vw,16px);max-width:1180px;width:100%;margin:0 auto}
+h1{font:700 clamp(36px,5.5vw,58px)/1.05 'Plus Jakarta Sans',Inter,sans-serif;text-align:center;margin:10px 0 34px;letter-spacing:-1px}
+.hero{display:block;width:84px;height:84px;margin:0 auto 18px;border-radius:20px}
+.sub{text-align:center;color:var(--mut);margin:0 0 30px}
+.comp{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:1000px;margin:0 auto}
+.tabs{display:flex;gap:6px;padding:12px 12px 0}
+.tab{border:0;background:none;color:var(--mut);font:500 15px Inter;padding:9px 14px;border-radius:10px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tab.on{background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:150px;background:transparent;border:0;color:var(--ink);font:16px/1.6 Inter;padding:14px 22px;resize:vertical;outline:none}
+textarea::placeholder{color:var(--dim)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-top:1px solid var(--line)}
+.chip{position:relative}
+.chip>button{background:var(--card);border:1px solid var(--line);color:var(--ink);font:500 14px Inter;border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:40px}
+.chip>button:hover{border-color:#2f4380}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:5;background:#0f1838;border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;display:none;box-shadow:0 14px 40px #000a}
+.chip.open .menu{display:block}
+.opt{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:14px Inter;padding:9px 10px 9px 30px;border-radius:8px;cursor:pointer;position:relative}
+.opt small{display:block;color:var(--mut);font-size:12.5px}
+.opt:hover{background:#18244f}
+.opt.sel::before{content:"";position:absolute;left:11px;top:15px;width:8px;height:4px;border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.go{margin-left:auto;display:flex;gap:8px;align-items:center}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--grad);color:#04122e;display:grid;place-items:center;cursor:pointer;font-size:20px;text-decoration:none}
+.send:hover{filter:brightness(1.12)}
+.extras{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.tog{border:1px dashed #263670;background:none;color:var(--mut);font:14px Inter;border-radius:10px;padding:8px 12px;cursor:pointer}
+.tog.on{border-style:solid;border-color:#2c5bd6;color:var(--gold2);background:#0f2152}
+.msg{max-width:1000px;margin:10px auto 0;font-size:13.5px;color:var(--mut);min-height:20px;text-align:center}
+.msg.err{color:var(--red)}
+.sec{max-width:1000px;margin:38px auto 0}
+.sec h2{font:500 15px Inter;color:var(--mut);margin:0 0 12px;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.card:hover{border-color:#2f4380}
+.card b{display:block;font-weight:500;margin-bottom:3px}
+.card span{color:var(--mut);font-size:13.5px}
+.style{padding:0;overflow:hidden}
+.style.sel{outline:2px solid var(--gold);outline-offset:-2px}
+.prev{height:120px;display:grid;place-items:center;position:relative;overflow:hidden}
+.prev .t{font:400 30px/1 Anton,'Instrument Serif',serif;letter-spacing:.5px}
+.style .meta{padding:12px 14px 14px}
+.p-gold{background:radial-gradient(circle at 70% 40%,#5a4416,#141109 70%)}.p-gold .t{color:#ffcb4d;font-family:Inter;font-weight:600}
+.p-red{background:radial-gradient(circle at 65% 40%,#5c1414,#0a0e1c 70%)}.p-red .t{color:#fff;font-family:Inter;font-weight:600}
+.p-red .t i{color:#ff4b47;font-style:normal}
+.p-noir{background:linear-gradient(#1c1c1c,#050505)}.p-noir .t{color:#e9e6dd;font-family:'Instrument Serif',serif;font-style:italic;font-size:34px}
+.line{position:absolute;left:14%;right:14%;height:2px;background:currentColor;opacity:.6}
+.steps{counter-reset:s;display:grid;gap:10px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 54px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:#12245a;color:var(--gold2);display:grid;place-items:center;font-weight:600;font-size:13px}
+.hist{display:grid;gap:8px}
+.hrow{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.hrow p{margin:0;flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow a,.mini{font-size:13px;color:var(--gold2);text-decoration:none;border:1px solid #23397a;border-radius:8px;padding:6px 10px;background:none;cursor:pointer;font-family:Inter}
+.view{display:none}.view.on{display:block}
+.note{font-size:12.5px;color:var(--dim);text-align:center;margin-top:8px}
+@media(max-width:820px){.app{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:12px}.logo{margin:0 auto 0 4px}.nav{width:auto;padding:8px 10px}.side .foot{display:none}}
+@media(max-width:560px){.go{width:100%;justify-content:flex-end}.menu{min-width:200px}}
+.done{max-width:1000px;margin:12px auto 0;background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px 18px;display:none}
+.done.on{display:block}
+.done h3{margin:0 0 6px;font:600 16px Inter}
+.done ol{margin:6px 0 12px;padding-left:20px;color:var(--mut);font-size:14px}
+.done textarea{min-height:90px;background:#0a1128;border:1px solid var(--line);border-radius:10px;font-size:13.5px;padding:10px 12px;color:var(--ink)}
+.done .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.big{background:var(--grad);color:#04122e;border:0;border-radius:10px;font:600 14px Inter;padding:11px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.upl{display:none;margin:14px 22px 0;border:1.5px dashed #2c4280;border-radius:14px;padding:16px;align-items:center;gap:14px;flex-wrap:wrap;background:#0a1128}
+.upl.on{display:flex}
+.upl.drag{border-color:var(--gold2);background:#0d1d47}
+.upb{background:var(--grad);color:#04122e;border:0;border-radius:10px;font:600 14px Inter;padding:11px 16px;cursor:pointer}
+.upi{flex:1;min-width:200px;font-size:14px;color:var(--mut)}
+.upi b{color:var(--ink);font-weight:500}
+.upbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;background:var(--grad);color:#fff;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px #2f7bff55}
+.upbtn:hover{filter:brightness(1.1)}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:12px}
+.src button{background:#0a1128;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;text-align:left;padding:12px 14px;cursor:pointer}
+.src button b{display:block;font-weight:500}.src button span{color:var(--mut);font-size:13px}
+.src button.on{border-color:var(--gold2);background:#0d1d47}
+.vbody.off{display:none}
+.vp{max-width:1000px;margin:12px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:none}
+.vp.on{display:block}
+.vp input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:16px Inter;padding:12px 14px;outline:none}
+.vf{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.vf button{background:none;border:0;color:var(--mut);font:14px Inter;padding:7px 10px;border-radius:8px;cursor:pointer}
+.vf button.on{background:var(--card);color:var(--ink)}
+.vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:330px;overflow:auto;padding-right:4px}
+.vi{display:flex;align-items:center;gap:12px;border:1px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer;background:#0a1128}
+.vi:hover{border-color:var(--line)}
+.vi.sel{border-color:var(--gold2);background:#0d1d47}
+.vi .av{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:600;color:var(--gold2);flex:none}
+.vi b{display:block;font-weight:500;font-size:14.5px}.vi span{color:var(--mut);font-size:12.5px}
+.vi .st{margin-left:auto;background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;padding:4px}
+.vi .st.on{color:#f5c542}
+.vc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vc input{flex:1;min-width:220px}
+.vnote{font-size:12.5px;color:var(--dim);margin:10px 2px 0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+#wz{position:fixed;inset:0;z-index:50;background:radial-gradient(1000px 500px at 50% -10%,#13265e,transparent 60%),#060a1c;display:none;overflow:auto;padding:40px 16px}
+#wz.on{display:block}
+.wzb{max-width:720px;margin:0 auto}
+.wzb .lg{display:block;width:72px;height:72px;margin:0 auto 14px;border-radius:18px}
+.wzb h2{text-align:center;font:700 30px 'Plus Jakarta Sans',Inter,sans-serif;margin:0 0 6px}
+.wzb>p{text-align:center;color:var(--mut);margin:0 0 26px}
+.wzp{height:6px;background:var(--card);border-radius:9px;margin:0 0 22px;overflow:hidden}.wzp i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.ws{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px;display:grid;grid-template-columns:38px 1fr;gap:4px 14px}
+.ws.lock{opacity:.45;pointer-events:none}
+.ws .n{grid-row:span 3;width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;color:var(--gold2)}
+.ws.done .n{background:var(--ok);color:#04150a}
+.ws b{font-size:16.5px}.ws .d{color:var(--mut);font-size:14px}
+.ws .a{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.wbtn{background:var(--grad);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 14px Inter;cursor:pointer;text-decoration:none}
+.wbtn.g{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.ws label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);cursor:pointer}
+.ws input[type=checkbox]{width:18px;height:18px;accent-color:#22c55e}
+.ws input[type=text]{background:#0a1128;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:600 15px Inter;padding:10px 12px;min-width:220px;text-transform:uppercase}
+#wzgo{display:block;width:100%;margin-top:18px;padding:16px;font-size:17px}#wzgo:disabled{opacity:.4;cursor:not-allowed}
+.wzerr{color:var(--red);font-size:13.5px}.wzok{color:var(--ok);font-size:13.5px}
+.reset{background:none;border:0;color:var(--dim);font:12px Inter;cursor:pointer;padding:6px 0;text-align:left}
+</style>
+</head>
+<body>
+<div id="wz" role="dialog" aria-label="Primeros pasos"><div class="wzb">
+<img class="lg" src="logo.png" alt="">
+<h2>Conecta Masters Editor con tu Claude</h2>
+<p>Hazlo una sola vez. Completa los 3 pasos y la herramienta se desbloquea.</p>
+<div class="wzp"><i id="wzbar"></i></div>
+<div class="ws" data-s="1"><div class="n">1</div><b>Instala el plugin Masters Editor</b>
+<div class="d">Descarga el archivo <i>masters-editor.plugin</i> desde la lección del curso, arrástralo a un chat de Claude y toca <b>Instalar</b>.</div>
+<div class="a"><label><input type="checkbox" data-c="1"> Ya lo instalé</label></div></div>
+<div class="ws lock" data-s="2"><div class="n">2</div><b>Conecta un navegador a Claude</b>
+<div class="d">Instala la extensión <b>Claude in Chrome</b> o usa la <b>app de escritorio de Claude</b>. Claude lo usa para buscar fotos y clips para tus videos.</div>
+<div class="a"><a class="wbtn g" href="https://claude.ai/download" target="_blank" rel="noopener">Descargar app de Claude</a><label><input type="checkbox" data-c="2"> Ya lo conecté</label></div></div>
+<div class="ws lock" data-s="3"><div class="n">3</div><b>Prueba la conexión</b>
+<div class="d">Toca el botón: se copia la prueba. Pégala en un chat de Claude y envía. Claude revisa todo y te da un código de activación.</div>
+<div class="a"><button class="wbtn" type="button" id="wztest">Copiar prueba de conexión</button><input type="text" id="wzcode" placeholder="Pega el código aquí" autocomplete="off"><span id="wzm"></span></div></div>
+<button class="wbtn" id="wzgo" type="button" disabled>Entrar a Masters Editor</button>
+</div></div>
+<div class="app">
+<aside class="side">
+<div class="logo"><img class="mark" src="logo.png" alt="">Masters Editor</div>
+<button class="nav on" data-v="home">Inicio</button>
+<button class="nav" data-v="hist">Mis pedidos</button>
+<button class="nav" data-v="guide">Cómo funciona</button>
+<div class="foot">Método Masters<br><button class="reset" id="wzreset" type="button">Volver a conectar</button></div>
+</aside>
+
+<main class="main">
+<section class="view on" id="v-home">
+<img class="hero" src="logo.png" alt="Masters Editor">
+<h1>Masters Editor</h1>
+
+<div class="comp">
+<div class="tabs" role="tablist">
+<button class="tab on" data-m="idea">&#9776; Idea</button>
+<button class="tab" data-m="voice">&#127908; Voiceover</button>
+</div>
+<div class="upl" id="upl"><div class="upi"><b>¿Ya tienes tu audio?</b><br><span id="upst">Toca el botón y elige tu MP3 o WAV.</span></div><button class="upbtn" id="upgo" type="button" style="border:0;cursor:pointer">&#127908; Subir mi audio</button><input type="file" id="upf" accept="audio/*,.mp3,.wav,.m4a" hidden></div>
+<textarea id="txt" placeholder="¿De qué trata el video?"></textarea>
+<div class="bar">
+<div class="chip" data-k="dur"><button type="button">&#9719; <span></span></button><div class="menu"></div></div>
+<div class="chip" data-k="style"><button type="button">&#9673; <span></span></button><div class="menu"></div></div>
+<div class="chip" data-k="lang"><button type="button">&#127760; <span></span></button><div class="menu"></div></div>
+<div class="chip"><button type="button" id="vbtn">&#127897; <span id="vname">Voz</span></button></div>
+<div class="chip" data-k="music"><button type="button">&#9835; <span></span></button><div class="menu"></div></div>
+<div class="go"><button class="mini" id="copy" type="button">Copiar pedido</button><a class="send" id="open" href="#" target="_blank" rel="noopener" aria-label="Copiar pedido para Claude">&#8593;</a></div>
+</div>
+<div class="extras">
+<button class="tog on" data-x="auto" type="button">Todo automático: guion + voz + video</button>
+<button class="tog on" data-x="thumb" type="button">Prompt de miniatura</button>
+<button class="tog on" data-x="seo" type="button">Título, descripción y etiquetas</button>
+</div>
+</div>
+<div class="vp" id="vp">
+<div class="src">
+<button type="button" data-src="ai33"><b>&#127897; Generar con ai33.pro</b><span>Claude crea la voz con tu cuenta de ai33</span></button>
+<button type="button" data-src="upload"><b>&#11014; Subir mi propio audio</b><span>Grabas o generas la voz por tu cuenta y la adjuntas</span></button>
+</div>
+<div class="vbody" id="vbody">
+<input id="vq" placeholder="Busca por nombre, género o acento…" aria-label="Buscar voz">
+<div class="vf" id="vf"></div>
+<div class="vl" id="vl"></div>
+<div class="vc"><input id="vcustom" placeholder="¿Otra voz de ai33? Escribe su nombre tal como aparece en ai33.pro"><button class="mini" id="vuse" type="button">Usar esta voz</button></div>
+<p class="vnote">La voz se genera en ai33.pro con tu cuenta. Para escuchar las muestras, ábrelas en ai33.pro; aquí eliges cuál usar.</p>
+</div>
+<p class="vnote" id="upnote">Claude te entrega el guion; generas la voz donde prefieras y la adjuntas en el chat (o usas la pestaña Voiceover).</p>
+</div>
+<div class="done" id="done">
+<h3 id="dtitle">Tu pedido está listo</h3>
+<ol id="dsteps"></ol>
+<textarea id="dtext" readonly aria-label="Pedido para Claude"></textarea>
+<div class="row"><a class="big" id="dopen" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a><button class="mini" id="dcopy" type="button">Copiar de nuevo</button></div>
+</div>
+<p class="msg" id="msg"></p>
+
+<div class="sec">
+<h2>Presets</h2>
+<div class="grid" id="presets"></div>
+</div>
+
+<div class="sec">
+<h2>Estilos <span style="font-size:13px">Elige uno o deja que Claude decida</span></h2>
+<div class="grid" id="styles"></div>
+</div>
+
+<div class="sec">
+<h2>Atajos</h2>
+<div class="grid" id="quick"></div>
+</div>
+</section>
+
+<section class="view" id="v-hist">
+<h1>Mis pedidos</h1>
+<p class="sub">Los pedidos que abriste desde este navegador</p>
+<div class="sec hist" id="hist"></div>
+</section>
+
+<section class="view" id="v-guide">
+<h1>Cómo funciona</h1>
+<p class="sub">Una vez instalado, cada video es: escribir, abrir en Claude y esperar</p>
+<div class="sec steps">
+<div class="step"><b>Instala el plugin Masters Editor en tu Claude</b><br><span style="color:var(--mut)">Lo recibes de tu profesor como archivo .plugin; ábrelo en Claude y presiona instalar.</span></div>
+<div class="step"><b>Ten abierta la app de escritorio de Claude</b><br><span style="color:var(--mut)">Su navegador baja las fotos y clips. La primera vez, permite Wikimedia y Pexels con la opción "siempre".</span></div>
+<div class="step"><b>Elige tu voz y escribe el tema</b><br><span style="color:var(--mut)">Con "Todo automático" activado, Claude escribe el guion, genera la voz en ai33.pro con tu cuenta y arma el video. Ten abierta tu sesión de ai33.pro en el navegador de Claude.</span></div>
+<div class="step"><b>Voiceover: genera la voz y vuelve aquí</b><br><span style="color:var(--mut)">Elige Voiceover, presiona la flecha y en el chat que se abre adjunta tu MP3 antes de enviar.</span></div>
+<div class="step"><b>Recibe tu video en 1080p</b><br><span style="color:var(--mut)">Claude busca el material, anima, pone música y exporta. Después usa Miniatura y Título y descripción.</span></div>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+{
+const OPT={
+dur:{label:'Duración',items:[['8–10 min'],['14–16 min'],['20–22 min'],['29–32 min'],['38–40 min']],v:'14–16 min'},
+style:{label:'Estilo',items:[['Automático','Claude elige según el nicho'],['Dorado lujo','Precios y comparaciones'],['Rojo datos','Crisis, dinero, noticias'],['Noir documental','Historia y misterio']],v:'Automático'},
+lang:{label:'Idioma',items:[['Español'],['Inglés (EE. UU.)']],v:'Español'},
+music:{label:'Música',items:[['Música incluida','Instrumental sintetizada'],['Sin música','Solo narración'],['Mi propia pista','La adjuntas en el chat']],v:'Música incluida'}};
+const PRE=[
+{t:'Crisis de marca',d:'15 min · Rojo datos',dur:'14–16 min',style:'Rojo datos',p:'Una gran empresa acaba de perder millones: 5 señales de alerta'},
+{t:'7 evitar + 3 sí',d:'15 min · Dorado lujo',dur:'14–16 min',style:'Dorado lujo',p:'7 productos que debes EVITAR y 3 que SÍ valen la pena'},
+{t:'Historia larga',d:'30 min · Noir documental',dur:'29–32 min',style:'Noir documental',p:'La historia real detrás de'}];
+const STY=[
+{k:'Dorado lujo',c:'p-gold',h:'<span class="line" style="top:34px;color:#ffcb4d"></span><span class="t">#1 &nbsp;$94,000</span><span class="line" style="bottom:34px;color:#ffcb4d"></span>',d:'Precios, lujo y comparaciones'},
+{k:'Rojo datos',c:'p-red',h:'<span class="t"><i>-93%</i> VENTAS</span>',d:'Empresas en crisis, dinero y noticias'},
+{k:'Noir documental',c:'p-noir',h:'<span class="t">Invierno de 1945</span>',d:'Historia, misterio y crímenes'}];
+const Q=[
+{t:'Ideas virales',d:'Temas que funcionan en tu nicho',f:()=>`/masters-editor:ideas ${txt()?'Nicho o tema: '+txt()+'. ':''}Idioma: ${S.lang}.`},
+{t:'Miniatura',d:'Prompt listo para ChatGPT',f:()=>`/masters-editor:miniatura Para mi último video${txt()?' sobre: '+txt():''}. Estilo: ${S.style}.`},
+{t:'Título y descripción',d:'Capítulos, fuentes y etiquetas',f:()=>`/masters-editor:seo Para mi último video. Idioma: ${S.lang}.`},
+{t:'Corregir una escena',d:'Escribe arriba qué cambiar',f:()=>txt()?`/masters-editor:corregir ${txt()}`:null}];
+const VOICES=[
+['Brian Cortez - Warm, Soft and Friendly','Hombre','Español','Cálida y amable'],
+['Brian','Hombre','Americano','Grave, narrador'],['Adam','Hombre','Americano','Documental'],['Daniel','Hombre','Británico','Noticiero, autoridad'],
+['George','Hombre','Británico','Cálida, cuentacuentos'],['Callum','Hombre','Americano','Intensa'],['Charlie','Hombre','Australiano','Natural, conversación'],
+['Chris','Hombre','Americano','Casual'],['Eric','Hombre','Americano','Suave, confiable'],['Liam','Hombre','Americano','Joven, energía'],
+['Will','Hombre','Americano','Amigable'],['Roger','Hombre','Americano','Seguro'],['Bill','Hombre','Americano','Veterano, sabio'],
+['Sarah','Mujer','Americano','Suave, noticias'],['Laura','Mujer','Americano','Animada'],['Jessica','Mujer','Americano','Expresiva'],
+['Matilda','Mujer','Americano','Cálida'],['Lily','Mujer','Británico','Narradora'],['Alice','Mujer','Británico','Segura, noticias'],
+['Charlotte','Mujer','Sueco','Seductora'],['River','Neutra','Americano','Relajada']];
+let AUD=null;
+const S={mode:'idea',thumb:true,seo:true,auto:true,voice:'',fav:[],vsrc:'ai33'};for(const k in OPT)S[k]=OPT[k].v;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt=()=>$('#txt').value.trim();
+let store={};try{store=JSON.parse(localStorage.getItem('me-state')||'{}');Object.assign(S,store.S||{})}catch(e){}
+function save(){try{localStorage.setItem('me-state',JSON.stringify({S,hist:store.hist||[]}))}catch(e){}}
+function opts(){let o=`Duración: ${S.dur}. Estilo: ${S.style==='Automático'?'elígelo tú según el nicho':S.style}. Idioma: ${S.lang}. Música: ${S.music}.`;
+const ex=[];if(S.thumb)ex.push('prompt de miniatura');if(S.seo)ex.push('título, descripción y etiquetas');if(ex.length)o+=` Al final dame también: ${ex.join(' y ')}.`;return o}
+function vtxt(){return S.voice?` Voz de ai33.pro: "${S.voice}".`:''}
+function prompt(){if(S.mode==='idea'){if(!txt())return null;
+if(S.vsrc==='upload')return `/masters-editor:guion Tema: ${txt()}. ${opts()} Voz: yo subiré mi propio audio. Cuando el guion esté listo, espera a que adjunte el MP3 y entonces haz el video (/masters-editor:video).`;
+if(S.auto)return `/masters-editor:guion Tema: ${txt()}. ${opts()}${vtxt()} Modo todo automático: cuando el guion esté listo, genera la voz en ai33.pro (/masters-editor:voz) y después haz el video (/masters-editor:video) sin esperar mi confirmación.`;
+return `/masters-editor:guion Tema: ${txt()}. ${opts()}${vtxt()} Cuando el guion esté listo, pregúntame si genero la voz en ai33.pro.`;}
+return `/masters-editor:video Te adjunto mi audio${AUD?' "'+AUD.name+'"':''}. ${opts()}${txt()?'\n\nGuion exacto del audio:\n\n'+txt():''}`}
+const url=p=>'https://claude.ai/new?q='+encodeURIComponent(p);
+function render(){
+$$('.chip[data-k]').forEach(c=>{const k=c.dataset.k,o=OPT[k];c.querySelector('span').textContent=S[k];
+c.querySelector('.menu').innerHTML=o.items.map(([n,d])=>`<button class="opt${S[k]===n?' sel':''}" data-n="${esc(n)}" type="button">${esc(n)}${d?`<small>${esc(d)}</small>`:''}</button>`).join('')});
+$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.m===S.mode));
+$('#upl').classList.toggle('on',S.mode==='voice');
+const vm=S.mode==='voice';document.querySelector('.chip[data-k="dur"]').style.display=vm?'none':'';$('#vbtn').parentElement.style.display=vm?'none':'';if(vm)$('#vp').classList.remove('on');
+$$('.tog').forEach(t=>t.classList.toggle('on',!!S[t.dataset.x]));
+$('#txt').placeholder=S.mode==='idea'?'¿De qué trata el video? Ej.: Nissan acaba de perder 3.400 millones: 5 señales de alerta':'Opcional: pega aquí el guion exacto de tu audio (mejora la sincronía de las imágenes).';
+$$('#styles .style').forEach(c=>c.classList.toggle('sel',c.dataset.k===S.style));
+$('#vname').textContent=S.vsrc==='upload'?'Voz: mi audio':(S.voice?'ai33: '+S.voice.split(' - ')[0]:'Voz: ai33.pro');
+$$('[data-src]').forEach(x=>x.classList.toggle('on',x.dataset.src===S.vsrc));
+$('#vbody').classList.toggle('off',S.vsrc!=='ai33');$('#upnote').style.display=S.vsrc==='upload'?'block':'none';
+const at=document.querySelector('[data-x="auto"]');at.style.display=S.vsrc==='ai33'?'':'none';
+drawVoices();
+const p=prompt();$('#open').href=p?url(p):'#';save()}
+$('#presets').innerHTML=PRE.map((p,i)=>`<button class="card" data-i="${i}" type="button"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></button>`).join('');
+$('#styles').innerHTML=STY.map(s=>`<button class="card style" data-k="${esc(s.k)}" type="button"><div class="prev ${s.c}">${s.h}</div><div class="meta"><b>${esc(s.k)}</b><span>${esc(s.d)}</span></div></button>`).join('');
+$('#quick').innerHTML=Q.map((q,i)=>`<a class="card" data-q="${i}" href="#" target="_blank" rel="noopener" style="text-decoration:none"><b>${esc(q.t)} &#8599;</b><span>${esc(q.d)}</span></a>`).join('');
+let VF='Todas';
+const VFS=['Todas','Favoritas','Mujer','Hombre','Español','Americano','Británico'];
+function drawVoices(){$('#vf').innerHTML=VFS.map(f=>`<button class="${VF===f?'on':''}" data-vf="${esc(f)}" type="button">${f==='Favoritas'?'&#9733; ':''}${esc(f)}</button>`).join('');
+const q=($('#vq').value||'').toLowerCase();
+const L=VOICES.filter(v=>(VF==='Todas'||(VF==='Favoritas'?S.fav.includes(v[0]):v.includes(VF)))&&(!q||v.join(' ').toLowerCase().includes(q)));
+$('#vl').innerHTML=L.length?L.map(v=>`<div class="vi${S.voice===v[0]?' sel':''}" data-v="${esc(v[0])}" role="button" tabindex="0"><div class="av">${esc(v[0][0])}</div><div><b>${esc(v[0])}</b><span>${esc(v[1])} · ${esc(v[2])} · ${esc(v[3])}</span></div><button class="st${S.fav.includes(v[0])?' on':''}" data-fav="${esc(v[0])}" type="button" aria-label="Favorita">&#9733;</button></div>`).join(''):'<p class="vnote">No hay voces con ese filtro.</p>'}
+function copyP(p){try{return navigator.clipboard.writeText(p).then(()=>true,()=>false)}catch(e){return Promise.resolve(false)}}
+function showDone(p){$('#dtext').value=p;$('#dopen').href=url(p);
+const st=['Si Claude no se abrió solo, toca <b>Abrir Claude</b>.','Si el chat aparece vacío, pega el pedido con <b>Ctrl+V</b> (ya está copiado).'];
+if(S.mode==='voice')st.push(`Arrastra tu audio <b>${esc(AUD.name)}</b> al chat.`);
+st.push('Presiona enviar. Necesitas tener instalado el plugin Masters Editor en tu Claude.');
+$('#dsteps').innerHTML=st.map(x=>`<li>${x}</li>`).join('');$('#done').classList.add('on');
+copyP(p).then(ok=>{$('#dtitle').textContent=ok?'Tu pedido está listo y copiado':'Tu pedido está listo: cópialo de abajo'});$('#done').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function msg(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function remember(p){store.hist=[{p,t:Date.now()},...(store.hist||[])].slice(0,30);save();drawHist()}
+function drawHist(){const h=store.hist||[];$('#hist').innerHTML=h.length?h.map(x=>`<div class="hrow"><p>${esc(x.p.replace('/masters-editor:',''))}</p><a href="${esc(url(x.p))}" target="_blank" rel="noopener">Abrir de nuevo</a></div>`).join(''):'<p class="note">Todavía no abriste ningún pedido. Empieza en Inicio.</p>'}
+document.addEventListener('click',e=>{
+const chipBtn=e.target.closest('.chip[data-k]>button');$$('.chip').forEach(c=>{if(!chipBtn||c!==chipBtn.parentElement)c.classList.remove('open')});
+if(chipBtn){chipBtn.parentElement.classList.toggle('open');return}
+if(e.target.closest('#vbtn')){$('#vp').classList.toggle('on');return}
+const sb=e.target.closest('[data-src]');if(sb){S.vsrc=sb.dataset.src;render();return}
+const fv=e.target.closest('[data-fav]');if(fv){const n=fv.dataset.fav;S.fav=S.fav.includes(n)?S.fav.filter(x=>x!==n):[...S.fav,n];render();return}
+const vfb=e.target.closest('[data-vf]');if(vfb){VF=vfb.dataset.vf;drawVoices();return}
+const vi=e.target.closest('.vi');if(vi){S.voice=S.voice===vi.dataset.v?'':vi.dataset.v;render();return}
+if(e.target.closest('#vuse')){const c=$('#vcustom').value.trim();if(!c){msg('Escribe el nombre de la voz de ai33',true);return}S.voice=c;$('#vcustom').value='';render();msg('Voz elegida: '+c);return}
+const o=e.target.closest('.opt');if(o){S[o.closest('.chip').dataset.k]=o.dataset.n;render();return}
+const t=e.target.closest('.tab');if(t){S.mode=t.dataset.m;msg('');render();return}
+const g=e.target.closest('.tog');if(g){S[g.dataset.x]=!S[g.dataset.x];render();return}
+const n=e.target.closest('.nav');if(n){$$('.nav').forEach(x=>x.classList.toggle('on',x===n));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+n.dataset.v));if(n.dataset.v==='hist')drawHist();return}
+const pr=e.target.closest('#presets .card');if(pr){const p=PRE[+pr.dataset.i];S.mode='idea';S.dur=p.dur;S.style=p.style;if(!txt())$('#txt').value=p.p;render();$('#txt').focus();return}
+const st=e.target.closest('#styles .style');if(st){S.style=S.style===st.dataset.k?'Automático':st.dataset.k;render();return}
+const q=e.target.closest('#quick .card');if(q){const p=Q[+q.dataset.q].f();if(!p){e.preventDefault();msg('Escribe arriba qué escena quieres cambiar y cómo',true);$('#txt').focus();return}q.href=url(p);remember(p);return}
+if(e.target.closest('#dcopy')){copyP($('#dtext').value).then(ok=>msg(ok?'Pedido copiado.':'Selecciona el texto del cuadro y cópialo.',!ok));return}
+if(e.target.closest('#dtext')){$('#dtext').select();return}
+if(e.target.closest('#upgo')){$('#upf').click();return}
+if(e.target.closest('#open')){const p=prompt();if(!p){e.preventDefault();msg(S.mode==='voice'?'Primero sube tu MP3':'Escribe de qué trata el video',true);if(S.mode!=='voice')$('#txt').focus();return}
+remember(p);const _top=!(/claude/.test(location.hostname)||[...(location.ancestorOrigins||[])].some(o=>/claude/.test(o)));
+if(!_top)e.preventDefault();
+const done=()=>msg(_top?(S.mode==='voice'?'Se abrió Claude: toca + , elige tu audio y envía.':'Se abrió Claude con tu pedido. Presiona enviar.'):S.mode==='voice'?'✓ Pedido copiado. En el chat de Claude: pega (Ctrl+V), toca + , elige tu audio y envía.':'✓ Pedido copiado. Pégalo en el chat de Claude (Ctrl+V) y envía.');
+navigator.clipboard.writeText(p).then(done,()=>{try{const t=document.createElement('textarea');t.value=p;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}catch(_){msg('No se pudo copiar. Usa el botón Copiar pedido.',true)}});return}
+if(e.target.closest('#copy')){const p=prompt();if(!p){msg(S.mode==='voice'?'Primero sube tu MP3':'Escribe de qué trata el video',true);return}
+navigator.clipboard.writeText(p).then(()=>msg('Pedido copiado. Pégalo en un chat de Claude.'),()=>msg('No se pudo copiar automáticamente. Selecciona el texto y cópialo.',true));return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.chip').forEach(c=>c.classList.remove('open'))});
+$('#txt').addEventListener('input',()=>{msg('');render()});
+$('#vq').addEventListener('input',drawVoices);
+render();drawHist();
+
+document.addEventListener('change',e=>{if(e.target.id!=='upf')return;const f=e.target.files[0];if(!f)return;
+AUD={name:f.name,dur:''};const mb=(f.size/1048576).toFixed(1);
+$('#upst').innerHTML='<b>&#10003; '+esc(f.name)+'</b> ('+mb+' MB)<br>Ahora toca la flecha &#8593; (copia el pedido) y en el chat de Claude: pega, toca <b>+</b>, elige este mismo archivo y envía.';
+$('#upgo').innerHTML='&#127908; Cambiar audio';
+const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;if(isFinite(d)){AUD.dur=Math.floor(d/60)+':'+String(Math.round(d%60)).padStart(2,'0');$('#upst').querySelector('b').textContent='\u2713 '+f.name+' \u00b7 '+AUD.dur}};a.src=URL.createObjectURL(f);
+try{render()}catch(_){}});
+
+}
+
+(function(){const W=document.getElementById('wz');if(!W)return;const K='me_conn_v1',CODE='MASTERS-LISTO-7K2';
+const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(_){return {}}},put=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(_){}};
+let st=get();if(st.ok)return void W.classList.remove('on');W.classList.add('on');
+const steps=[...W.querySelectorAll('.ws')],bar=document.getElementById('wzbar'),code=document.getElementById('wzcode'),m=document.getElementById('wzm'),go=document.getElementById('wzgo');
+const valid=()=>code.value.trim().toUpperCase().replace(/\s/g,'')===CODE;
+function upd(){const c=[1,2].map(i=>!!st['c'+i]);const v=valid();let n=0;
+steps.forEach((el,i)=>{const done=i<2?c[i]:v;const open=i===0||c.slice(0,i).every(Boolean);el.classList.toggle('lock',!open);el.classList.toggle('done',done);if(done)n++;
+const cb=el.querySelector('input[type=checkbox]');if(cb)cb.checked=done});
+bar.style.width=Math.round(n*100/3)+'%';go.disabled=!v||!c.every(Boolean);
+if(code.value.trim()){m.className=v?'wzok':'wzerr';m.textContent=v?'✓ Código correcto':'Código incorrecto'}else m.textContent=''}
+W.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.c;if(k){st['c'+k]=e.target.checked;put(st);upd()}});
+code.addEventListener('input',upd);
+document.getElementById('wztest').onclick=()=>{const t='/masters-editor:conectar';
+const ok=()=>{m.className='wzok';m.textContent='✓ Copiado. Pégalo en Claude, envía y vuelve con el código.'};
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){m.className='wzerr';m.textContent='Escribe en Claude: '+t}a.remove()})};
+go.onclick=()=>{if(go.disabled)return;st.ok=1;put(st);W.classList.remove('on')};
+upd()})();
+document.getElementById('wzreset')&&document.getElementById('wzreset').addEventListener('click',()=>{try{localStorage.removeItem('me_conn_v1')}catch(_){}location.reload()});
+</script>
+</body>
+</html>

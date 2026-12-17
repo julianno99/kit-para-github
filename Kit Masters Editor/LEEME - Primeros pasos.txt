@@ -1,0 +1,49 @@
+KIT MASTERS EDITOR · PRIMEROS PASOS
+Método Masters · IA Masters
+
+Con este kit haces un video faceless de YouTube en 1080p, de principio a fin, dentro de Claude.
+
+QUÉ HAY EN ESTA CARPETA
+  masters-editor.plugin               -> la herramienta que arma el video
+  2 - Prompts para copiar y pegar.txt -> los mensajes que le pegas a Claude, en orden
+  3 - Panel Masters Editor            -> el panel visual (abre masters-editor.html)
+  LEEME - Primeros pasos.txt          -> este archivo
+
+LO QUE NECESITAS
+  - Claude con plan de pago (unos USD 20 al mes) y la app de escritorio instalada.
+  - Una cuenta de NexLev, para buscar nichos e ideas ganadoras.
+  - Una IA de voz, para convertir el guion en audio.
+  - Un generador de imágenes, para la miniatura.
+
+
+PASO 1 · CONECTA NEXLEV A CLAUDE (una sola vez)
+  1. Abre la app de escritorio de Claude.
+  2. Ve a Configuración -> Conectores.
+  3. Agrega NexLev e inicia sesión con tu cuenta.
+
+PASO 2 · INSTALA MASTERS EDITOR (una sola vez)
+  1. Arrastra el archivo "masters-editor.plugin" a un chat de Claude
+     y toca Instalar.
+  2. Abre una sesión nueva y escribe:  /masters-editor:conectar
+     Si te responde con dos ✅ y un código, está todo listo.
+  3. Opcional: abre "3 - Panel Masters Editor/masters-editor.html" con
+     doble clic. Pega ese código en el paso 3 del panel y se desbloquea.
+
+PASO 3 · HAZ TU VIDEO
+  Abre "2 - Prompts para copiar y pegar.txt" y pega los mensajes en orden,
+  en la misma conversación:
+    1. Buscar la idea ganadora con NexLev
+    2. Elegir la idea
+    3. El guion
+    4. La voz (fuera de Claude) -> descargas el MP3
+    5. El video: adjuntas el MP3 y Claude arma todo solo
+    6. Título, descripción y miniatura
+
+  El video tarda unas 3 horas en total, y casi todo lo hace la computadora sola.
+  Le das la orden y puedes hacer otra cosa mientras.
+
+SI ALGO NO FUNCIONA
+  - Si al escribir "/" no ves los comandos de Masters Editor, revisa que el
+    plugin esté activado y abre una sesión nueva.
+  - Si el video se corta a mitad de camino, escribe:  continúa
+  - Si algo falla, pregunta en la comunidad: te respondemos.
